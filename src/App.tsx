@@ -1,6 +1,5 @@
 import React, { useCallback, useState } from 'react';
 import { ShoppingBag } from 'lucide-react';
-import { AdminView } from './components/AdminView';
 import { BrowseView } from './components/BrowseView';
 import { CartSheet } from './components/CartSheet';
 import { DishDetailSheet } from './components/DishDetailSheet';
@@ -16,7 +15,6 @@ import { MenuItem } from './types';
 function getInitialRoute(): AppRoute {
   if (typeof window === 'undefined') return 'home';
   const view = new URLSearchParams(window.location.search).get('view');
-  if (view === 'admin') return 'admin';
   if (view === 'explore') return 'explore';
   if (view === 'popular') return 'popular';
   return 'home';
@@ -25,7 +23,7 @@ function getInitialRoute(): AppRoute {
 const MenulyAppContent: React.FC = () => {
   const { cartCount, toastMessage } = useMenuly();
   const [route, setRoute] = useState<AppRoute>(getInitialRoute);
-  const [showSplash, setShowSplash] = useState(() => getInitialRoute() !== 'admin');
+  const [showSplash, setShowSplash] = useState(true);
   const [autoFocusSearch, setAutoFocusSearch] = useState(false);
 
   const [selectedDish, setSelectedDish] = useState<MenuItem | null>(null);
@@ -57,7 +55,6 @@ const MenulyAppContent: React.FC = () => {
           onOpenOrders={() => setOrdersOpen(true)}
           onOpenNav={() => setNavOpen(true)}
           onOpenNameModal={() => setNameOpen(true)}
-          onSwitchAdmin={() => setRoute('admin')}
         />
       )}
 
@@ -80,28 +77,22 @@ const MenulyAppContent: React.FC = () => {
         />
       )}
 
-      {route === 'admin' && (
-        <AdminView onBackToUser={() => setRoute('home')} />
-      )}
-
-      {/* Floating Cart FAB on User Screens */}
-      {route !== 'admin' && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40">
-          <button
-            type="button"
-            aria-label="Open cart"
-            onClick={() => setCartOpen(true)}
-            className="relative w-16 h-16 rounded-full bg-[#2E6B4E] hover:bg-[#245A40] text-white shadow-[0_10px_28px_rgba(46,107,78,0.38)] ring-4 ring-white flex items-center justify-center active:scale-95 transition-all cursor-pointer"
-          >
-            <ShoppingBag size={24} strokeWidth={2.2} />
-            {cartCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#121212] text-white text-[11px] font-bold flex items-center justify-center border-2 border-white">
-                {cartCount}
-              </span>
-            )}
-          </button>
-        </div>
-      )}
+      {/* Floating Cart FAB */}
+      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40">
+        <button
+          type="button"
+          aria-label="Open cart"
+          onClick={() => setCartOpen(true)}
+          className="relative w-16 h-16 rounded-full bg-[#2E6B4E] hover:bg-[#245A40] text-white shadow-[0_10px_28px_rgba(46,107,78,0.38)] ring-4 ring-white flex items-center justify-center active:scale-95 transition-all cursor-pointer"
+        >
+          <ShoppingBag size={24} strokeWidth={2.2} />
+          {cartCount > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#121212] text-white text-[11px] font-bold flex items-center justify-center border-2 border-white">
+              {cartCount}
+            </span>
+          )}
+        </button>
+      </div>
 
       {/* Sheets & Modals */}
       <DishDetailSheet item={selectedDish} onClose={() => setSelectedDish(null)} />

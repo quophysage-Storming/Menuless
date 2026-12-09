@@ -5,13 +5,12 @@ import {
   Heart,
   Home,
   Search,
-  ShieldCheck,
   ShoppingCart,
   X,
 } from 'lucide-react';
 import { useMenuly } from '../store/menulyStore';
 
-export type AppRoute = 'home' | 'explore' | 'popular' | 'admin';
+export type AppRoute = 'home' | 'explore' | 'popular';
 
 interface NavSheetProps {
   open: boolean;
@@ -102,16 +101,6 @@ export const NavSheet: React.FC<NavSheetProps> = ({
       onClick: () => {
         onClose();
         onOpenOrders();
-      },
-    },
-    {
-      label: 'Admin & Layout Portal',
-      subtitle: 'Manage items, prices, menu layouts & QR',
-      icon: <ShieldCheck size={18} />,
-      active: currentRoute === 'admin',
-      onClick: () => {
-        onNavigate('admin');
-        onClose();
       },
     },
   ];

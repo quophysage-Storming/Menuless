@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ClipboardList, Heart, LayoutGrid, Search, ShieldCheck } from 'lucide-react';
+import { ClipboardList, Heart, LayoutGrid, Search } from 'lucide-react';
 import { useMenuly } from '../store/menulyStore';
 import { MenuItem } from '../types';
 import {
@@ -18,7 +18,6 @@ interface HomeViewProps {
   onOpenOrders: () => void;
   onOpenNav: () => void;
   onOpenNameModal: () => void;
-  onSwitchAdmin: () => void;
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({
@@ -29,7 +28,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenOrders,
   onOpenNav,
   onOpenNameModal,
-  onSwitchAdmin,
 }) => {
   const { config, categories, items, promos, favorites, orders, prefs, filterItems } = useMenuly();
   const [selectedCat, setSelectedCat] = useState<string>('');
@@ -267,15 +265,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </button>
 
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={onSwitchAdmin}
-            title="Admin Portal"
-            className="h-10 px-3 rounded-full bg-[#F6F6F6] hover:bg-[#ECECEC] text-[#1B1B1B] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <ShieldCheck size={15} className="text-[#2E6B4E]" />
-            <span>Admin</span>
-          </button>
           {orders.length > 0 && (
             <button
               type="button"

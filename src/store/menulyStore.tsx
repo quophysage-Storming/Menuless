@@ -23,6 +23,76 @@ const STORAGE_KEY = 'menuless_state_v1';
 const PREFS_KEY = 'menuless_customer_prefs_v1';
 const CHANNEL_NAME = 'menuless_live_sync';
 
+function getFirebaseBaseUrl(): string {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const urlParam = params.get('db')?.trim();
+    const envUrl = (import.meta.env?.VITE_FIREBASE_DATABASE_URL as string | undefined)?.trim();
+    const raw = urlParam || envUrl || '';
+    if (!raw) return '';
+    const cleaned = raw.replace(/\/+$/, '');
+    return cleaned.startsWith('http') ? cleaned : `https://${cleaned}`;
+  } catch {
+    return '';
+  }
+}
+
+function getRootPath(): string {
+  const envRoot = (import.meta.env?.VITE_MENULY_ROOT_PATH as string | undefined)?.trim();
+  return (envRoot || 'menuly').replace(/^\/+|\/+$/g, '');
+}
+
+function parseRemoteConfig(raw: Record<string, unknown> | null): Partial<RestaurantConfig> {
+  if (!raw) return {};
+  const layoutList = Array.isArray(raw.homeLayout)
+    ? raw.homeLayout
+    : Array.isArray(raw.home)
+      ? raw.home
+      : undefined;
+  return {
+    restaurantName: (raw.restaurantName ?? raw.name) as string | undefined,
+    greeting: raw.greeting as string | undefined,
+    title: raw.title as string | undefined,
+    subtitle: raw.subtitle as string | undefined,
+    avatar: raw.avatar as string | undefined,
+    currency: raw.currency as string | undefined,
+    serviceFeePercent:
+      typeof raw.serviceFeePercent === 'number'
+        ? raw.serviceFeePercent
+        : typeof raw.service === 'number'
+          ? raw.service
+          : undefined,
+    minOrder: typeof raw.minOrder === 'number' ? raw.minOrder : undefined,
+    orderingOpen:
+      typeof raw.orderingOpen === 'boolean'
+        ? raw.orderingOpen
+        : typeof raw.open === 'boolean'
+          ? raw.open
+          : undefined,
+    closedMessage: (raw.closedMessage ?? raw.closedMsg) as string | undefined,
+    dineIn: typeof raw.dineIn === 'boolean' ? raw.dineIn : undefined,
+    takeaway: typeof raw.takeaway === 'boolean' ? raw.takeaway : undefined,
+    requireTable: typeof raw.requireTable === 'boolean' ? raw.requireTable : undefined,
+    requirePhone: typeof raw.requirePhone === 'boolean' ? raw.requirePhone : undefined,
+    tables: typeof raw.tables === 'number' ? raw.tables : undefined,
+    homeLayoutStyle: (raw.homeLayoutStyle ?? raw.layoutStyle) as RestaurantConfig['homeLayoutStyle'] | undefined,
+    homeLayout: layoutList as RestaurantConfig['homeLayout'] | undefined,
+    exploreStyle: raw.exploreStyle as RestaurantConfig['exploreStyle'] | undefined,
+    popularStyle: raw.popularStyle as RestaurantConfig['popularStyle'] | undefined,
+    imageStyle: raw.imageStyle as RestaurantConfig['imageStyle'] | undefined,
+  };
+}
+
+function parseRemoteMap<T>(raw: unknown, mapEntry: (id: string, val: Record<string, unknown>) => T): T[] {
+  if (!raw || typeof raw !== 'object') return [];
+  const entries = Array.isArray(raw)
+    ? raw.map((v, idx) => [String(idx), v] as const)
+    : Object.entries(raw as Record<string, unknown>);
+  return entries
+    .filter(([, v]) => v && typeof v === 'object')
+    .map(([id, v]) => mapEntry(id, v as Record<string, unknown>));
+}
+
 interface SharedDatabaseState {
   config: RestaurantConfig;
   categories: Category[];
@@ -210,6 +280,120 @@ export const MenulyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  // Optional live Firebase Realtime Database sync (when VITE_FIREBASE_DATABASE_URL or ?db= is set)
+  useEffect(() => {
+    const base = getFirebaseBaseUrl();
+    if (!base) return undefined;
+    const root = getRootPath();
+    const basePath = `${base}/${root}`;
+
+    const applyNode = (node: 'config' | 'categories' | 'items' | 'promos', data: unknown) => {
+      if (data === null || data === undefined) return;
+      commitDb((prev) => {
+        if (node === 'config' && typeof data === 'object') {
+          const patch = parseRemoteConfig(data as Record<string, unknown>);
+          const cleaned = Object.fromEntries(
+            Object.entries(patch).filter(([, v]) => v !== undefined)
+          );
+          return { ...prev, config: { ...prev.config, ...cleaned } };
+        }
+        if (node === 'categories') {
+          const list = parseRemoteMap<Category>(data, (id, v) => ({
+            id,
+            name: String(v.name || id),
+            emoji: String(v.emoji || ''),
+            image: typeof v.image === 'string' ? v.image : undefined,
+            order: Number(v.order) || 0,
+          }));
+          return list.length > 0 ? { ...prev, categories: list } : prev;
+        }
+        if (node === 'items') {
+          const list = parseRemoteMap<MenuItem>(data, (id, v) => ({
+            id,
+            name: String(v.name || ''),
+            description: String(v.description ?? v.desc ?? ''),
+            price: Number(v.price ?? (typeof v.cents === 'number' ? v.cents / 100 : 0)) || 0,
+            oldPrice:
+              typeof v.oldPrice === 'number'
+                ? v.oldPrice
+                : typeof v.oldCents === 'number' && v.oldCents > 0
+                  ? v.oldCents / 100
+                  : undefined,
+            category: String(v.category ?? v.catId ?? v.catRef ?? ''),
+            calories: Number(v.calories ?? v.cal ?? 0) || 0,
+            rating: Number(v.rating ?? 0) || 0,
+            prepTime: Number(v.prepTime ?? v.prep ?? 0) || 0,
+            order: Number(v.order ?? 0) || 0,
+            available: v.available !== false,
+            popular: Boolean(v.popular),
+            featured: Boolean(v.featured),
+            image: String(v.image || ''),
+          }));
+          return list.length > 0 ? { ...prev, items: list } : prev;
+        }
+        if (node === 'promos') {
+          const list = parseRemoteMap<Promo>(data, (id, v) => ({
+            id,
+            title: String(v.title || ''),
+            sub: typeof v.sub === 'string' ? v.sub : undefined,
+            badge: String(v.badge || ''),
+            itemId: String(v.itemId || ''),
+            image: typeof v.image === 'string' ? v.image : undefined,
+            order: Number(v.order ?? 0) || 0,
+          }));
+          return { ...prev, promos: list };
+        }
+        return prev;
+      });
+    };
+
+    const nodes = ['config', 'categories', 'items', 'promos'] as const;
+    const sources: EventSource[] = [];
+    let active = true;
+
+    nodes.forEach((node) => {
+      const url = `${basePath}/${node}.json`;
+      fetch(url)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (active && d) applyNode(node, d);
+        })
+        .catch(() => undefined);
+
+      try {
+        const es = new EventSource(url);
+        const onEvent = (ev: MessageEvent) => {
+          if (!active) return;
+          try {
+            const parsed = JSON.parse(ev.data) as { path?: string; data?: unknown };
+            if (parsed.path === '/' || !parsed.path) {
+              applyNode(node, parsed.data);
+            } else {
+              fetch(url)
+                .then((r) => (r.ok ? r.json() : null))
+                .then((d) => {
+                  if (active && d) applyNode(node, d);
+                })
+                .catch(() => undefined);
+            }
+          } catch {
+            // ignore malformed event
+          }
+        };
+        es.addEventListener('put', onEvent as EventListener);
+        es.addEventListener('patch', onEvent as EventListener);
+        sources.push(es);
+      } catch {
+        // ignore SSE unsupported
+      }
+    });
+
+    return () => {
+      active = false;
+      sources.forEach((es) => es.close());
+    };
   }, []);
 
   useEffect(() => {
@@ -447,6 +631,16 @@ export const MenulyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       ...prev,
       orders: [order, ...prev.orders],
     }));
+
+    const base = getFirebaseBaseUrl();
+    if (base) {
+      const root = getRootPath();
+      fetch(`${base}/${root}/orders/${order.id}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(order),
+      }).catch(() => undefined);
+    }
 
     updatePrefs({
       name: customer,
