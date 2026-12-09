@@ -36,7 +36,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDone }) => {
         fading ? 'opacity-0' : 'opacity-100'
       }`}
     >
-      <div className="w-56 h-56 flex items-center justify-center">
+      <div className="w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
         {animData ? (
           <Lottie animationData={animData} loop autoplay className="w-full h-full" />
         ) : (
@@ -45,11 +45,10 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDone }) => {
           </div>
         )}
       </div>
-      <h1 className="mt-4 text-3xl font-bold tracking-tight text-[#1B1B1B]">
+      <h1 className="mt-1 text-[34px] font-bold tracking-tight text-[#1B1B1B]">
         {config.restaurantName || 'Menuly'}
       </h1>
-      <p className="mt-2 text-sm text-[#8E8E93]">Find a dish, ordered in seconds</p>
-      <span className="mt-6 text-xs text-[#9A9A9A]">Tap anywhere to continue</span>
+      <p className="mt-2 text-[14px] text-[#8E8E93]">Find a dish, ordered in seconds</p>
     </div>
   );
 };

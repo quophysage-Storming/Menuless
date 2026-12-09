@@ -1,15 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ChevronRight, Heart, Plus } from 'lucide-react';
 import { useMenuly } from '../store/menulyStore';
 import { MenuItem, Promo } from '../types';
 import { DishImage } from './DishImage';
 
-export const HeartButton: React.FC<{ itemId: string; size?: number }> = ({
-  itemId,
-  size = 18,
-}) => {
+export const HeartButton: React.FC<{
+  itemId: string;
+  size?: number;
+  onChanged?: () => void;
+}> = ({ itemId, size = 18, onChanged }) => {
   const { isFavorite, toggleFavorite } = useMenuly();
   const fav = isFavorite(itemId);
+  const [popping, setPopping] = useState(false);
 
   return (
     <button
@@ -18,8 +20,13 @@ export const HeartButton: React.FC<{ itemId: string; size?: number }> = ({
       onClick={(e) => {
         e.stopPropagation();
         toggleFavorite(itemId);
+        setPopping(true);
+        window.setTimeout(() => setPopping(false), 220);
+        if (onChanged) onChanged();
       }}
-      className="p-1.5 rounded-full hover:scale-110 active:scale-95 transition-transform cursor-pointer"
+      className={`p-1.5 rounded-full transition-transform duration-150 cursor-pointer ${
+        popping ? 'scale-125' : 'hover:scale-110 active:scale-95 scale-100'
+      }`}
     >
       <Heart
         size={size}
@@ -33,22 +40,29 @@ export const PriceStack: React.FC<{
   price: number;
   oldPrice?: number;
   centered?: boolean;
-  large?: boolean;
-}> = ({ price, oldPrice, centered = false, large = false }) => {
+  curSizeClass?: string;
+  amtSizeClass?: string;
+}> = ({
+  price,
+  oldPrice,
+  centered = false,
+  curSizeClass = 'text-[13px]',
+  amtSizeClass = 'text-[19px]',
+}) => {
   const { config, formatAmount, formatMoney } = useMenuly();
 
   return (
     <div className={`flex flex-col ${centered ? 'items-center' : 'items-start'}`}>
       {oldPrice && oldPrice > price ? (
-        <span className="text-xs text-[#9A9A9A] line-through leading-tight">
+        <span className={`${curSizeClass} text-[#9A9A9A] line-through leading-tight mb-0.5`}>
           {formatMoney(oldPrice)}
         </span>
       ) : null}
       <div className="flex items-baseline gap-0.5">
-        <span className={`${large ? 'text-[15px]' : 'text-xs'} font-medium text-[#1B1B1B]`}>
+        <span className={`${curSizeClass} font-medium text-[#1B1B1B]`}>
           {config.currency}
         </span>
-        <span className={`${large ? 'text-[21px]' : 'text-[15px]'} font-bold text-[#1B1B1B] leading-tight`}>
+        <span className={`${amtSizeClass} font-bold text-[#1B1B1B] leading-tight`}>
           {formatAmount(price)}
         </span>
       </div>
@@ -56,10 +70,12 @@ export const PriceStack: React.FC<{
   );
 };
 
+// ----- Home: horizontal carousel card (lists.homeCard) -----
 export const FeaturedDishCard: React.FC<{
   item: MenuItem;
   onOpen: (item: MenuItem) => void;
-}> = ({ item, onOpen }) => {
+  onAdded?: () => void;
+}> = ({ item, onOpen, onAdded }) => {
   const { addToCart } = useMenuly();
 
   return (
@@ -69,8 +85,8 @@ export const FeaturedDishCard: React.FC<{
         item.available ? 'opacity-100' : 'opacity-65'
       }`}
     >
-      <div className="relative h-[136px] flex items-center justify-center">
-        <DishImage item={item} size={120} glow="cream" />
+      <div className="relative h-[140px] flex items-center justify-center">
+        <DishImage item={item} size={124} glow="cream" />
         <div className="absolute top-0 right-0 z-20">
           <HeartButton itemId={item.id} size={18} />
         </div>
@@ -83,40 +99,47 @@ export const FeaturedDishCard: React.FC<{
 
       <h3 className="mt-2.5 text-[15px] font-bold text-[#1B1B1B] truncate">{item.name}</h3>
 
-      <div className="mt-2 flex items-end justify-between gap-2 pt-1 flex-1">
-        <PriceStack price={item.price} oldPrice={item.oldPrice} />
+      <div className="mt-2 flex items-center justify-between gap-2 pt-1 flex-1">
+        <PriceStack
+          price={item.price}
+          oldPrice={item.oldPrice}
+          curSizeClass="text-[13px]"
+          amtSizeClass="text-[19px]"
+        />
         <button
           type="button"
-          aria-label={`Quick add ${item.name}`}
+          aria-label={`Add ${item.name}`}
           onClick={(e) => {
             e.stopPropagation();
             addToCart(item, 1);
+            if (item.available && onAdded) onAdded();
           }}
-          className="w-8 h-8 rounded-full bg-[#121212] text-white flex items-center justify-center shrink-0 hover:bg-[#2E6B4E] active:scale-95 transition-colors cursor-pointer"
+          className={`w-[38px] h-[38px] rounded-full bg-[#121212] text-white flex items-center justify-center shrink-0 hover:bg-[#2E6B4E] active:scale-95 transition-colors cursor-pointer ${
+            item.available ? 'opacity-100' : 'opacity-35'
+          }`}
         >
-          <Plus size={16} strokeWidth={2.5} />
+          <Plus size={20} strokeWidth={2.3} />
         </button>
       </div>
     </div>
   );
 };
 
+// ----- Explore / Grid cell (lists.cell) -----
 export const GridDishCard: React.FC<{
   item: MenuItem;
   categoryName: string;
   onOpen: (item: MenuItem) => void;
 }> = ({ item, categoryName, onOpen }) => {
-  const { addToCart } = useMenuly();
-
   return (
     <div
       onClick={() => onOpen(item)}
-      className={`bg-white rounded-[22px] p-3.5 shadow-[0_4px_16px_rgba(0,0,0,0.05)] border border-[#F2F2F2] flex flex-col cursor-pointer hover:-translate-y-0.5 transition-transform ${
+      className={`bg-white rounded-[20px] px-3 pt-3 pb-3.5 border border-[#E6E6E6] flex flex-col items-center cursor-pointer hover:-translate-y-0.5 transition-transform ${
         item.available ? 'opacity-100' : 'opacity-65'
       }`}
     >
-      <div className="relative h-[112px] flex items-center justify-center">
-        <DishImage item={item} size={104} glow="orange" />
+      <div className="relative w-full h-[112px] flex items-center justify-center">
+        <DishImage item={item} size={102} glow="cream" />
         <div className="absolute top-0 right-0 z-20">
           <HeartButton itemId={item.id} size={17} />
         </div>
@@ -127,36 +150,35 @@ export const GridDishCard: React.FC<{
         )}
       </div>
 
-      <h3 className="mt-2 text-[14px] font-bold text-[#1B1B1B] text-center truncate">
+      <h3 className="mt-2 w-full text-[14px] font-bold text-[#1B1B1B] text-center truncate">
         {item.name}
       </h3>
-      <p className="mt-0.5 text-[11px] text-[#8E8E93] text-center truncate">
-        {categoryName || (item.calories > 0 ? `${item.calories} kcal` : '')}
-      </p>
+      {(categoryName || item.calories > 0) && (
+        <p className="mt-0.5 w-full text-[11px] text-[#8E8E93] text-center truncate">
+          {categoryName || `${item.calories} kcal`}
+        </p>
+      )}
 
-      <div className="mt-2.5 pt-1 flex-1 flex items-end justify-between gap-2">
-        <PriceStack price={item.price} oldPrice={item.oldPrice} />
-        <button
-          type="button"
-          aria-label={`Quick add ${item.name}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            addToCart(item, 1);
-          }}
-          className="w-8 h-8 rounded-full bg-[#121212] text-white flex items-center justify-center shrink-0 hover:bg-[#2E6B4E] active:scale-95 transition-colors cursor-pointer"
-        >
-          <Plus size={15} strokeWidth={2.5} />
-        </button>
+      <div className="mt-1 pt-1 flex-1 flex items-end justify-center">
+        <PriceStack
+          price={item.price}
+          oldPrice={item.oldPrice}
+          centered
+          curSizeClass="text-[12px]"
+          amtSizeClass="text-[15px]"
+        />
       </div>
     </div>
   );
 };
 
+// ----- Compact row (optional admin compact layout) -----
 export const CompactDishRow: React.FC<{
   item: MenuItem;
   categoryName?: string;
   onOpen: (item: MenuItem) => void;
-}> = ({ item, categoryName, onOpen }) => {
+  onAdded?: () => void;
+}> = ({ item, categoryName, onOpen, onAdded }) => {
   const { addToCart } = useMenuly();
 
   return (
@@ -181,48 +203,54 @@ export const CompactDishRow: React.FC<{
           {item.description}
         </p>
         <div className="mt-1">
-          <PriceStack price={item.price} oldPrice={item.oldPrice} />
+          <PriceStack
+            price={item.price}
+            oldPrice={item.oldPrice}
+            curSizeClass="text-[12px]"
+            amtSizeClass="text-[15px]"
+          />
         </div>
       </div>
       <div className="flex items-center gap-1 shrink-0">
         <HeartButton itemId={item.id} size={16} />
         <button
           type="button"
-          aria-label={`Quick add ${item.name}`}
+          aria-label={`Add ${item.name}`}
           onClick={(e) => {
             e.stopPropagation();
             addToCart(item, 1);
+            if (item.available && onAdded) onAdded();
           }}
           className="w-8 h-8 rounded-full bg-[#121212] text-white flex items-center justify-center hover:bg-[#2E6B4E] active:scale-95 transition-colors cursor-pointer"
         >
-          <Plus size={15} strokeWidth={2.5} />
+          <Plus size={15} strokeWidth={2.3} />
         </button>
       </div>
     </div>
   );
 };
 
+// ----- Popular / List wide row (lists.row) -----
 export const WideDishRow: React.FC<{
   item: MenuItem;
   onOpen: (item: MenuItem) => void;
 }> = ({ item, onOpen }) => {
-  const { addToCart } = useMenuly();
   const meta = !item.available
     ? 'Sold out'
     : item.calories > 0
-      ? `${item.calories} Calories`
+      ? `🔥 ${item.calories} Calories`
       : item.rating > 0
-        ? `${item.rating.toFixed(1)} rating`
+        ? `⭐ ${item.rating.toFixed(1)}`
         : '';
 
   return (
     <div
       onClick={() => onOpen(item)}
-      className={`bg-white rounded-[24px] pl-4 pr-2.5 py-2.5 shadow-[0_4px_16px_rgba(0,0,0,0.05)] border border-[#F2F2F2] flex items-center gap-3 cursor-pointer hover:shadow-[0_6px_20px_rgba(0,0,0,0.08)] transition-shadow ${
+      className={`bg-white rounded-[24px] pl-4 pr-1 py-1.5 shadow-[0_4px_16px_rgba(0,0,0,0.05)] border border-[#F2F2F2] flex items-center gap-2 cursor-pointer hover:shadow-[0_6px_20px_rgba(0,0,0,0.08)] transition-shadow ${
         item.available ? 'opacity-100' : 'opacity-65'
       }`}
     >
-      <div className="flex-1 min-w-0 py-1">
+      <div className="flex-1 min-w-0 py-2">
         <h3 className="text-[16px] font-bold text-[#1B1B1B] line-clamp-2">{item.name}</h3>
         {item.description && (
           <p className="mt-1.5 text-[13px] text-[#8E8E93] line-clamp-2">{item.description}</p>
@@ -233,29 +261,22 @@ export const WideDishRow: React.FC<{
               item.available ? 'text-[#8E8E93]' : 'text-[#E53935]'
             }`}
           >
-            {item.available && item.calories > 0 ? '🔥 ' : item.available && item.rating > 0 ? '⭐ ' : ''}
             {meta}
           </p>
         )}
-        <div className="mt-2.5 flex items-center justify-between gap-2">
-          <PriceStack price={item.price} oldPrice={item.oldPrice} large />
-          <button
-            type="button"
-            aria-label={`Quick add ${item.name}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              addToCart(item, 1);
-            }}
-            className="w-8 h-8 rounded-full bg-[#121212] text-white flex items-center justify-center shrink-0 hover:bg-[#2E6B4E] active:scale-95 transition-colors cursor-pointer"
-          >
-            <Plus size={15} strokeWidth={2.5} />
-          </button>
+        <div className="mt-2.5">
+          <PriceStack
+            price={item.price}
+            oldPrice={item.oldPrice}
+            curSizeClass="text-[15px]"
+            amtSizeClass="text-[21px]"
+          />
         </div>
       </div>
 
-      <div className="relative w-[124px] h-[124px] sm:w-[136px] sm:h-[136px] shrink-0 flex items-center justify-center">
-        <DishImage item={item} size={118} glow="orange" />
-        <div className="absolute top-1 right-1 z-20">
+      <div className="relative w-[140px] h-[140px] sm:w-[148px] sm:h-[148px] shrink-0 flex items-center justify-center">
+        <DishImage item={item} size={124} glow="orange" />
+        <div className="absolute top-1.5 right-1.5 z-20">
           <HeartButton itemId={item.id} size={18} />
         </div>
       </div>
@@ -263,6 +284,7 @@ export const WideDishRow: React.FC<{
   );
 };
 
+// ----- Special for you promo card (lists.promoCard) -----
 export const PromoBannerCard: React.FC<{
   promo: Promo;
   linkedItem?: MenuItem;
@@ -297,7 +319,7 @@ export const PromoBannerCard: React.FC<{
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[13px] font-medium text-[#1B1B1B]">{title}</span>
+          <span className="text-[13px] font-normal text-[#1B1B1B]">{title}</span>
           {badge && <span className="text-[13px] font-bold text-[#2E6B4E]">{badge}</span>}
         </div>
 

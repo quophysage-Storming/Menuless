@@ -1,5 +1,4 @@
-import React, { useCallback, useState } from 'react';
-import { ShoppingBag } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { BrowseView } from './components/BrowseView';
 import { CartSheet } from './components/CartSheet';
 import { DishDetailSheet } from './components/DishDetailSheet';
@@ -7,7 +6,6 @@ import { FavouritesSheet } from './components/FavouritesSheet';
 import { HomeView } from './components/HomeView';
 import { NameModal } from './components/NameModal';
 import { AppRoute, NavSheet } from './components/NavSheet';
-import { OrdersSheet } from './components/OrdersSheet';
 import { SplashScreen } from './components/SplashScreen';
 import { MenulyProvider, useMenuly } from './store/menulyStore';
 import { MenuItem } from './types';
@@ -21,7 +19,7 @@ function getInitialRoute(): AppRoute {
 }
 
 const MenulyAppContent: React.FC = () => {
-  const { cartCount, toastMessage } = useMenuly();
+  const { cartCount, cartSubtotal, formatMoney, toastMessage, showToast } = useMenuly();
   const [route, setRoute] = useState<AppRoute>(getInitialRoute);
   const [showSplash, setShowSplash] = useState(true);
   const [autoFocusSearch, setAutoFocusSearch] = useState(false);
@@ -29,12 +27,47 @@ const MenulyAppContent: React.FC = () => {
   const [selectedDish, setSelectedDish] = useState<MenuItem | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [favsOpen, setFavsOpen] = useState(false);
-  const [ordersOpen, setOrdersOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const [nameOpen, setNameOpen] = useState(false);
 
+  // Fab expand-on-add pill + pulse + empty-shake animation (matches Fab in menuless_user.swb)
+  const [fabExpanded, setFabExpanded] = useState(false);
+  const [fabPulse, setFabPulse] = useState(false);
+  const [fabShake, setFabShake] = useState(false);
+  const foldTimerRef = useRef<number | null>(null);
+  const pulseTimerRef = useRef<number | null>(null);
+  const shakeTimerRef = useRef<number | null>(null);
+
   const handleSplashDone = useCallback(() => {
     setShowSplash(false);
+  }, []);
+
+  const triggerFabBump = useCallback(() => {
+    setFabExpanded(true);
+    setFabPulse(true);
+    if (foldTimerRef.current) window.clearTimeout(foldTimerRef.current);
+    if (pulseTimerRef.current) window.clearTimeout(pulseTimerRef.current);
+    foldTimerRef.current = window.setTimeout(() => {
+      setFabExpanded(false);
+    }, 2200);
+    pulseTimerRef.current = window.setTimeout(() => {
+      setFabPulse(false);
+    }, 280);
+  }, []);
+
+  useEffect(() => {
+    if (cartCount === 0) {
+      if (foldTimerRef.current) window.clearTimeout(foldTimerRef.current);
+      setFabExpanded(false);
+    }
+  }, [cartCount]);
+
+  useEffect(() => {
+    return () => {
+      if (foldTimerRef.current) window.clearTimeout(foldTimerRef.current);
+      if (pulseTimerRef.current) window.clearTimeout(pulseTimerRef.current);
+      if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
+    };
   }, []);
 
   const openSearch = () => {
@@ -52,9 +85,9 @@ const MenulyAppContent: React.FC = () => {
           onOpenSearch={openSearch}
           onOpenPopular={() => setRoute('popular')}
           onOpenFavourites={() => setFavsOpen(true)}
-          onOpenOrders={() => setOrdersOpen(true)}
           onOpenNav={() => setNavOpen(true)}
           onOpenNameModal={() => setNameOpen(true)}
+          onItemAdded={triggerFabBump}
         />
       )}
 
@@ -77,36 +110,75 @@ const MenulyAppContent: React.FC = () => {
         />
       )}
 
-      {/* Floating Cart FAB */}
-      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40">
+      {/* Floating Cart FAB (matches fab_cart / paper_bag / bg_fab_pill in menuless_user.swb) */}
+      <div className="fixed bottom-7 left-1/2 -translate-x-1/2 z-40">
         <button
           type="button"
-          aria-label="Open cart"
-          onClick={() => setCartOpen(true)}
-          className="relative w-16 h-16 rounded-full bg-[#2E6B4E] hover:bg-[#245A40] text-white shadow-[0_10px_28px_rgba(46,107,78,0.38)] ring-4 ring-white flex items-center justify-center active:scale-95 transition-all cursor-pointer"
+          aria-label={
+            cartCount === 0
+              ? 'Cart, empty'
+              : `Open cart, ${cartCount} items, ${formatMoney(cartSubtotal)}`
+          }
+          onClick={() => {
+            if (cartCount === 0) {
+              setFabShake(true);
+              if (shakeTimerRef.current) window.clearTimeout(shakeTimerRef.current);
+              shakeTimerRef.current = window.setTimeout(() => setFabShake(false), 360);
+              showToast('Your cart is empty — pick a dish first');
+              return;
+            }
+            if (foldTimerRef.current) window.clearTimeout(foldTimerRef.current);
+            setFabExpanded(false);
+            setCartOpen(true);
+          }}
+          className={`h-[56px] min-w-[56px] rounded-[28px] bg-[#2E6B4E] hover:bg-[#245A40] text-white flex items-center justify-center transition-all duration-200 cursor-pointer ${
+            fabPulse ? 'scale-110' : 'scale-100 active:scale-95'
+          } ${fabShake ? 'animate-shake' : ''}`}
         >
-          <ShoppingBag size={24} strokeWidth={2.2} />
-          {cartCount > 0 && (
-            <span className="absolute -top-1 -right-1 min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#121212] text-white text-[11px] font-bold flex items-center justify-center border-2 border-white">
-              {cartCount}
+          <span className="relative flex items-center justify-center w-[56px] h-[56px] shrink-0">
+            <svg
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M8 3h8a2 2 0 0 1 2 2v1.82a5 5 0 0 0 .528 2.236l.944 1.888a5 5 0 0 1 .528 2.236v5.82a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-5.82a5 5 0 0 1 .528 -2.236l1.472 -2.944v-3a2 2 0 0 1 2 -2" />
+              <path d="M12 15a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+              <path d="M6 21a2 2 0 0 0 2 -2v-5.82a5 5 0 0 0 -.528 -2.236l-1.472 -2.944" />
+              <path d="M11 7h2" />
+            </svg>
+            {cartCount > 0 && (
+              <span className="absolute top-[2px] right-[2px] min-w-[18px] h-[18px] px-[5px] rounded-[10px] bg-[#E53935] text-white text-[10px] font-bold leading-none flex items-center justify-center border-[1.5px] border-white">
+                {cartCount > 99 ? '99+' : cartCount}
+              </span>
+            )}
+          </span>
+          {fabExpanded && cartCount > 0 && (
+            <span className="text-[15px] font-bold whitespace-nowrap pr-[22px] leading-none">
+              {formatMoney(cartSubtotal)}
             </span>
           )}
         </button>
       </div>
 
-      {/* Sheets & Modals */}
-      <DishDetailSheet item={selectedDish} onClose={() => setSelectedDish(null)} />
-      <CartSheet
-        open={cartOpen}
-        onClose={() => setCartOpen(false)}
-        onOpenOrders={() => setOrdersOpen(true)}
+      {/* Bottom Sheets & Dialogs */}
+      <DishDetailSheet
+        item={selectedDish}
+        onClose={() => setSelectedDish(null)}
+        onItemAdded={triggerFabBump}
       />
+      <CartSheet open={cartOpen} onClose={() => setCartOpen(false)} />
       <FavouritesSheet
         open={favsOpen}
         onClose={() => setFavsOpen(false)}
         onOpenDish={setSelectedDish}
+        onItemAdded={triggerFabBump}
       />
-      <OrdersSheet open={ordersOpen} onClose={() => setOrdersOpen(false)} />
       <NavSheet
         open={navOpen}
         currentRoute={route}
@@ -117,7 +189,6 @@ const MenulyAppContent: React.FC = () => {
         }}
         onOpenCart={() => setCartOpen(true)}
         onOpenFavourites={() => setFavsOpen(true)}
-        onOpenOrders={() => setOrdersOpen(true)}
       />
       <NameModal open={nameOpen} onClose={() => setNameOpen(false)} />
 

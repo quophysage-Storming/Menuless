@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ClipboardList, Heart, LayoutGrid, Search } from 'lucide-react';
+import { Heart, LayoutGrid, Search } from 'lucide-react';
 import { useMenuly } from '../store/menulyStore';
 import { MenuItem } from '../types';
 import {
@@ -15,9 +15,9 @@ interface HomeViewProps {
   onOpenSearch: () => void;
   onOpenPopular: () => void;
   onOpenFavourites: () => void;
-  onOpenOrders: () => void;
   onOpenNav: () => void;
   onOpenNameModal: () => void;
+  onItemAdded: () => void;
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({
@@ -25,11 +25,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenSearch,
   onOpenPopular,
   onOpenFavourites,
-  onOpenOrders,
   onOpenNav,
   onOpenNameModal,
+  onItemAdded,
 }) => {
-  const { config, categories, items, promos, favorites, orders, prefs, filterItems } = useMenuly();
+  const { config, categories, items, promos, favorites, prefs, filterItems } = useMenuly();
   const [selectedCat, setSelectedCat] = useState<string>('');
 
   const greetingText = prefs.name
@@ -50,32 +50,29 @@ export const HomeView: React.FC<HomeViewProps> = ({
       : filterItems({ catId: selectedCat });
 
   const popularItems = filterItems({ popularOnly: true }).slice(0, 4);
-  const activeOrdersCount = orders.filter(
-    (o) => o.status !== 'served' && o.status !== 'cancelled'
-  ).length;
 
   const renderSection = (sectionId: string) => {
     if (sectionId === 'categories' && categories.length > 0) {
       return (
-        <div key="categories" className="mt-5 px-4 sm:px-6 overflow-x-auto no-scrollbar">
-          <div className="flex items-center gap-5 sm:gap-6 min-w-max border-b border-[#F2F2F2]">
+        <div key="categories" className="mt-5 px-5 sm:px-6 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-6 min-w-max">
             <button
               type="button"
               onClick={() => setSelectedCat('')}
-              className="pb-2.5 flex flex-col items-center whitespace-nowrap shrink-0 cursor-pointer"
+              className="py-1 flex flex-col items-start whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span
                 className={`text-[15px] whitespace-nowrap ${
                   selectedCat === ''
                     ? 'font-bold text-[#1B1B1B]'
-                    : 'font-medium text-[#8E8E93] hover:text-[#1B1B1B]'
+                    : 'font-normal text-[#8E8E93] hover:text-[#1B1B1B]'
                 }`}
               >
                 All
               </span>
               <span
-                className={`mt-1.5 h-[3px] w-7 rounded-full transition-colors ${
-                  selectedCat === '' ? 'bg-[#2E6B4E]' : 'bg-transparent'
+                className={`mt-1.5 h-[2px] w-[18px] transition-colors ${
+                  selectedCat === '' ? 'bg-[#1B1B1B]' : 'bg-transparent'
                 }`}
               />
             </button>
@@ -86,21 +83,20 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCat(cat.id)}
-                  className="pb-2.5 flex flex-col items-center whitespace-nowrap shrink-0 cursor-pointer"
+                  className="py-1 flex flex-col items-start whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span
-                    className={`text-[15px] whitespace-nowrap flex items-center gap-1.5 ${
+                    className={`text-[15px] whitespace-nowrap ${
                       active
                         ? 'font-bold text-[#1B1B1B]'
-                        : 'font-medium text-[#8E8E93] hover:text-[#1B1B1B]'
+                        : 'font-normal text-[#8E8E93] hover:text-[#1B1B1B]'
                     }`}
                   >
-                    {cat.emoji && <span>{cat.emoji}</span>}
-                    <span>{cat.name}</span>
+                    {cat.name}
                   </span>
                   <span
-                    className={`mt-1.5 h-[3px] w-full min-w-[28px] rounded-full transition-colors ${
-                      active ? 'bg-[#2E6B4E]' : 'bg-transparent'
+                    className={`mt-1.5 h-[2px] w-[18px] transition-colors ${
+                      active ? 'bg-[#1B1B1B]' : 'bg-transparent'
                     }`}
                   />
                 </button>
@@ -116,9 +112,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       if (featuredItems.length === 0) {
         return (
-          <div key="featured" className="mt-4 px-4 sm:px-6">
-            <div className="py-10 px-6 text-center text-sm text-[#8E8E93] bg-[#F8F8F8] rounded-3xl">
-              This category has no items right now.
+          <div key="featured" className="mt-4 px-5 sm:px-6">
+            <div className="py-10 px-6 text-center bg-[#FAFAFA] rounded-3xl border border-[#F0F0F0]">
+              <p className="text-[16px] font-bold text-[#1B1B1B]">Nothing here yet</p>
+              <p className="mt-1 text-[13px] text-[#8E8E93]">
+                This category has no dishes right now.
+              </p>
             </div>
           </div>
         );
@@ -126,7 +125,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       if (style === 'grid') {
         return (
-          <section key="featured" className="mt-4 px-4 sm:px-6">
+          <section key="featured" className="mt-4 px-5 sm:px-6">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
               {featuredItems.map((item) => (
                 <GridDishCard
@@ -143,7 +142,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       if (style === 'list') {
         return (
-          <section key="featured" className="mt-4 px-4 sm:px-6">
+          <section key="featured" className="mt-4 px-5 sm:px-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {featuredItems.map((item) => (
                 <WideDishRow key={item.id} item={item} onOpen={onOpenDish} />
@@ -155,7 +154,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       if (style === 'compact') {
         return (
-          <section key="featured" className="mt-4 px-4 sm:px-6">
+          <section key="featured" className="mt-4 px-5 sm:px-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {featuredItems.map((item) => (
                 <CompactDishRow
@@ -163,6 +162,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   item={item}
                   categoryName={catMap.get(item.category) || ''}
                   onOpen={onOpenDish}
+                  onAdded={onItemAdded}
                 />
               ))}
             </div>
@@ -171,10 +171,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
       }
 
       return (
-        <div key="featured" className="mt-3 px-4 sm:px-6 overflow-x-auto no-scrollbar">
-          <div className="flex gap-3.5 pb-3 pt-1 min-w-max">
+        <div key="featured" className="mt-3 px-5 sm:px-6 overflow-x-auto no-scrollbar">
+          <div className="flex gap-3 pb-3 pt-1 min-w-max">
             {featuredItems.map((item) => (
-              <FeaturedDishCard key={item.id} item={item} onOpen={onOpenDish} />
+              <FeaturedDishCard
+                key={item.id}
+                item={item}
+                onOpen={onOpenDish}
+                onAdded={onItemAdded}
+              />
             ))}
           </div>
         </div>
@@ -183,8 +188,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
     if (sectionId === 'promo' && promos.length > 0) {
       return (
-        <section key="promo" className="mt-5 px-4 sm:px-6">
-          <h2 className="text-[19px] font-bold text-[#1B1B1B]">Special for you</h2>
+        <section key="promo" className="mt-5 px-5 sm:px-6">
+          <h2 className="text-[16px] font-bold text-[#1B1B1B]">Special for you</h2>
           <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
             {promos.slice(0, 3).map((promo) => {
               const linked = items.find((i) => i.id === promo.itemId);
@@ -204,13 +209,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
     if (sectionId === 'popular' && popularItems.length > 0) {
       return (
-        <section key="popular" className="mt-7 px-4 sm:px-6">
+        <section key="popular" className="mt-6 px-5 sm:px-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-[19px] font-bold text-[#1B1B1B]">Popular now</h2>
+            <h2 className="text-[16px] font-bold text-[#1B1B1B]">Popular now</h2>
             <button
               type="button"
               onClick={onOpenPopular}
-              className="text-[14px] font-bold text-[#2E6B4E] hover:underline cursor-pointer"
+              className="text-[13px] font-medium text-[#2E6B4E] hover:underline cursor-pointer"
             >
               See all
             </button>
@@ -244,47 +249,27 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
   return (
     <div className="max-w-6xl mx-auto pb-28">
-      {/* Top Bar */}
-      <header className="px-4 sm:px-6 pt-5 flex items-center justify-between gap-3">
+      {/* Top Bar (matches main.xml) */}
+      <header className="px-5 sm:px-6 pt-5 flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={onOpenNameModal}
           className="flex items-center gap-3 text-left group cursor-pointer min-w-0"
         >
-          <div className="w-11 h-11 rounded-full bg-[#FFD18A] flex items-center justify-center text-xl shadow-xs group-hover:scale-105 transition-transform shrink-0">
+          <div className="w-11 h-11 rounded-full bg-[#FFD18A] flex items-center justify-center text-[22px] group-hover:scale-105 transition-transform shrink-0">
             {config.avatar || '🧔'}
           </div>
-          <div className="min-w-0">
-            <p className="text-[15px] font-bold text-[#1B1B1B] leading-tight truncate">
-              {greetingText}
-            </p>
-            <p className="text-[11px] text-[#8E8E93] truncate">
-              {prefs.lastTable ? `Table ${prefs.lastTable} · ${config.restaurantName}` : config.restaurantName}
-            </p>
-          </div>
+          <p className="text-[13px] font-medium text-[#1B1B1B] leading-tight truncate">
+            {greetingText}
+          </p>
         </button>
 
         <div className="flex items-center gap-2 shrink-0">
-          {orders.length > 0 && (
-            <button
-              type="button"
-              aria-label="My orders"
-              onClick={onOpenOrders}
-              className="relative w-10 h-10 rounded-full bg-white border border-[#E6E6E6] flex items-center justify-center text-[#1B1B1B] hover:bg-[#F6F6F6] transition-colors cursor-pointer"
-            >
-              <ClipboardList size={18} />
-              {activeOrdersCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#2E6B4E] text-white text-[10px] font-bold flex items-center justify-center">
-                  {activeOrdersCount}
-                </span>
-              )}
-            </button>
-          )}
           <button
             type="button"
             aria-label="Search dishes"
             onClick={onOpenSearch}
-            className="w-10 h-10 rounded-full bg-white border border-[#E6E6E6] flex items-center justify-center text-[#1B1B1B] hover:bg-[#F6F6F6] transition-colors cursor-pointer"
+            className="w-10 h-10 rounded-full bg-white border border-[#E6E6E6] shadow-[0_2px_8px_rgba(0,0,0,0.04)] flex items-center justify-center text-[#1B1B1B] hover:bg-[#F6F6F6] transition-colors cursor-pointer"
           >
             <Search size={18} />
           </button>
@@ -292,9 +277,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
             type="button"
             aria-label="Favourites"
             onClick={onOpenFavourites}
-            className="relative w-10 h-10 rounded-full bg-white border border-[#E6E6E6] flex items-center justify-center text-[#1B1B1B] hover:bg-[#F6F6F6] transition-colors cursor-pointer"
+            className="relative w-10 h-10 rounded-full bg-white border border-[#E6E6E6] shadow-[0_2px_8px_rgba(0,0,0,0.04)] flex items-center justify-center text-[#1B1B1B] hover:bg-[#F6F6F6] transition-colors cursor-pointer"
           >
-            <Heart size={18} />
+            <Heart size={18} className="fill-[#1B1B1B]" />
             {favorites.length > 0 && (
               <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E53935] text-white text-[10px] font-bold flex items-center justify-center">
                 {favorites.length}
@@ -305,25 +290,25 @@ export const HomeView: React.FC<HomeViewProps> = ({
             type="button"
             aria-label="Menu navigation"
             onClick={onOpenNav}
-            className="w-10 h-10 rounded-full bg-white border border-[#E6E6E6] flex items-center justify-center text-[#1B1B1B] hover:bg-[#F6F6F6] transition-colors cursor-pointer"
+            className="w-10 h-10 rounded-full bg-white border border-[#E6E6E6] shadow-[0_2px_8px_rgba(0,0,0,0.04)] flex items-center justify-center text-[#1B1B1B] hover:bg-[#F6F6F6] transition-colors cursor-pointer"
           >
             <LayoutGrid size={18} />
           </button>
         </div>
       </header>
 
-      {/* Hero Heading */}
-      <div className="px-4 sm:px-6 mt-5">
+      {/* Hero Heading (matches main.xml: 28sp bold + 28sp light) */}
+      <div className="px-5 sm:px-6 mt-5">
         <h1 className="text-[28px] sm:text-[32px] font-bold text-[#1B1B1B] leading-tight tracking-tight">
           {config.title || 'Find your best food'}
         </h1>
-        <p className="mt-1 text-[16px] text-[#8E8E93]">
+        <p className="text-[28px] sm:text-[32px] font-light text-[#1B1B1B] leading-tight">
           {config.subtitle || 'Order & Eat. 😎'}
         </p>
       </div>
 
       {!config.orderingOpen && (
-        <div className="mx-4 sm:mx-6 mt-4 rounded-2xl bg-[#FFF3EE] border border-[#FFD7CC] px-4 py-3 text-sm text-[#C1163D] font-medium">
+        <div className="mx-5 sm:mx-6 mt-4 rounded-2xl bg-[#FFF3EE] border border-[#FFD7CC] px-4 py-3 text-sm text-[#C1163D] font-medium">
           {config.closedMessage || 'Ordering is closed right now.'}
         </div>
       )}

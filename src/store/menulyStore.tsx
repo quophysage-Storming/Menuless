@@ -122,6 +122,7 @@ interface MenulyContextValue {
   clearCart: () => void;
   isFavorite: (itemId: string) => boolean;
   toggleFavorite: (itemId: string) => boolean;
+  clearFavorites: () => void;
   updatePrefs: (patch: Partial<CustomerPrefs>) => void;
   filterItems: (opts: {
     catId?: string;
@@ -466,8 +467,12 @@ export const MenulyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     });
   }, [db.items]);
 
-  const formatAmount = (amount: number) => amount.toFixed(2);
-  const formatMoney = (amount: number) => `${db.config.currency}${amount.toFixed(2)}`;
+  const formatAmount = (amount: number) =>
+    amount.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  const formatMoney = (amount: number) => `${db.config.currency}${formatAmount(amount)}`;
 
   const cartCount = useMemo(
     () => cart.reduce((acc, l) => acc + l.qty, 0),
@@ -540,6 +545,11 @@ export const MenulyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return willBeFav;
   };
 
+  const clearFavorites = () => {
+    setFavorites([]);
+    showToast('Favourites cleared');
+  };
+
   const updatePrefs = (patch: Partial<CustomerPrefs>) => {
     setPrefs((prev) => ({ ...prev, ...patch }));
   };
@@ -576,10 +586,11 @@ export const MenulyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       return true;
     });
 
-    if (sort === 1) return [...list].sort((a, b) => a.price - b.price);
-    if (sort === 2) return [...list].sort((a, b) => b.price - a.price);
-    if (sort === 3) return [...list].sort((a, b) => b.rating - a.rating);
-    if (sort === 4) return [...list].sort((a, b) => a.name.localeCompare(b.name));
+    const effectiveSort: SortOption = popularOnly && !anyPopular && sort === 0 ? 3 : sort;
+    if (effectiveSort === 1) return [...list].sort((a, b) => a.price - b.price);
+    if (effectiveSort === 2) return [...list].sort((a, b) => b.price - a.price);
+    if (effectiveSort === 3) return [...list].sort((a, b) => b.rating - a.rating);
+    if (effectiveSort === 4) return [...list].sort((a, b) => a.name.localeCompare(b.name));
     return list;
   };
 
@@ -752,6 +763,7 @@ export const MenulyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         clearCart,
         isFavorite,
         toggleFavorite,
+        clearFavorites,
         updatePrefs,
         filterItems,
         placeOrder,

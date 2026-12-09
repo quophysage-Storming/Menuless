@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  ClipboardList,
-  Flame,
-  Heart,
-  Home,
-  Search,
-  ShoppingCart,
-  X,
-} from 'lucide-react';
+import { Heart, Home, LayoutGrid, ShoppingCart, Star } from 'lucide-react';
 import { useMenuly } from '../store/menulyStore';
 
 export type AppRoute = 'home' | 'explore' | 'popular';
@@ -19,7 +11,6 @@ interface NavSheetProps {
   onNavigate: (route: AppRoute) => void;
   onOpenCart: () => void;
   onOpenFavourites: () => void;
-  onOpenOrders: () => void;
 }
 
 export const NavSheet: React.FC<NavSheetProps> = ({
@@ -29,24 +20,22 @@ export const NavSheet: React.FC<NavSheetProps> = ({
   onNavigate,
   onOpenCart,
   onOpenFavourites,
-  onOpenOrders,
 }) => {
-  const { config, cartCount, favorites, orders } = useMenuly();
+  const { config, cartCount, favorites } = useMenuly();
 
   if (!open) return null;
 
   const navItems: {
     label: string;
-    subtitle: string;
     icon: React.ReactNode;
     active?: boolean;
     badge?: number;
+    badgeColor?: string;
     onClick: () => void;
   }[] = [
     {
-      label: 'Home Menu',
-      subtitle: 'Featured dishes & categories',
-      icon: <Home size={18} />,
+      label: 'Home',
+      icon: <Home size={22} />,
       active: currentRoute === 'home',
       onClick: () => {
         onNavigate('home');
@@ -54,9 +43,8 @@ export const NavSheet: React.FC<NavSheetProps> = ({
       },
     },
     {
-      label: 'Explore All',
-      subtitle: 'Search, filter & browse full catalog',
-      icon: <Search size={18} />,
+      label: 'Explore',
+      icon: <LayoutGrid size={22} />,
       active: currentRoute === 'explore',
       onClick: () => {
         onNavigate('explore');
@@ -64,9 +52,8 @@ export const NavSheet: React.FC<NavSheetProps> = ({
       },
     },
     {
-      label: 'Popular Dishes',
-      subtitle: 'Customer favourites right now',
-      icon: <Flame size={18} />,
+      label: 'Popular',
+      icon: <Star size={22} />,
       active: currentRoute === 'popular',
       onClick: () => {
         onNavigate('popular');
@@ -74,33 +61,23 @@ export const NavSheet: React.FC<NavSheetProps> = ({
       },
     },
     {
-      label: 'My Cart',
-      subtitle: 'Review items & checkout',
-      icon: <ShoppingCart size={18} />,
-      badge: cartCount,
-      onClick: () => {
-        onClose();
-        onOpenCart();
-      },
-    },
-    {
       label: 'Favourites',
-      subtitle: 'Saved dishes you love',
-      icon: <Heart size={18} />,
+      icon: <Heart size={22} />,
       badge: favorites.length,
+      badgeColor: '#E53935',
       onClick: () => {
         onClose();
         onOpenFavourites();
       },
     },
     {
-      label: 'My Orders',
-      subtitle: 'Live kitchen order tracker',
-      icon: <ClipboardList size={18} />,
-      badge: orders.length,
+      label: 'My order',
+      icon: <ShoppingCart size={22} />,
+      badge: cartCount,
+      badgeColor: '#2E6B4E',
       onClick: () => {
         onClose();
-        onOpenOrders();
+        onOpenCart();
       },
     },
   ];
@@ -112,50 +89,41 @@ export const NavSheet: React.FC<NavSheetProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] p-6 shadow-2xl max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] px-5 pt-3 pb-6 shadow-2xl"
       >
         <div className="w-10 h-1 bg-[#E6E6E6] rounded-full mx-auto mb-3 sm:hidden" />
 
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h2 className="text-[20px] font-bold text-[#1B1B1B]">{config.restaurantName}</h2>
-            <p className="text-[12px] text-[#8E8E93]">Navigate menu &amp; tools</p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close navigation"
-            className="w-8 h-8 rounded-full bg-[#F6F6F6] hover:bg-[#ECECEC] flex items-center justify-center text-[#1B1B1B] cursor-pointer"
-          >
-            <X size={16} />
-          </button>
-        </div>
+        <h2 className="px-1 pt-1 pb-2.5 text-[20px] font-bold text-[#1B1B1B]">
+          {config.restaurantName || 'Menu'}
+        </h2>
 
-        <div className="space-y-2">
+        <div className="space-y-1">
           {navItems.map((item) => (
             <button
               key={item.label}
               type="button"
               onClick={item.onClick}
-              className={`w-full p-3.5 rounded-2xl flex items-center gap-3.5 text-left transition-colors cursor-pointer ${
+              className={`w-full h-[56px] px-4 rounded-[18px] flex items-center gap-4 text-left transition-colors cursor-pointer ${
                 item.active
-                  ? 'bg-[#EBF5F0] text-[#2E6B4E]'
-                  : 'bg-[#FAFAFA] hover:bg-[#F2F2F2] text-[#1B1B1B]'
+                  ? 'bg-[#E8F1EC] text-[#2E6B4E]'
+                  : 'bg-transparent hover:bg-[#F6F6F6] text-[#1B1B1B]'
               }`}
             >
-              <div
-                className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                  item.active ? 'bg-[#2E6B4E] text-white' : 'bg-white text-[#1B1B1B] border border-[#ECECEC]'
+              <span className={item.active ? 'text-[#2E6B4E]' : 'text-[#1B1B1B]'}>
+                {item.icon}
+              </span>
+              <span
+                className={`flex-1 text-[16px] ${
+                  item.active ? 'font-bold text-[#2E6B4E]' : 'font-medium text-[#1B1B1B]'
                 }`}
               >
-                {item.icon}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-[15px] font-bold leading-tight">{item.label}</p>
-                <p className="text-[12px] text-[#8E8E93] truncate">{item.subtitle}</p>
-              </div>
+                {item.label}
+              </span>
               {typeof item.badge === 'number' && item.badge > 0 && (
-                <span className="min-w-[24px] h-6 px-2 rounded-full bg-[#2E6B4E] text-white text-xs font-bold flex items-center justify-center">
+                <span
+                  className="px-2 py-0.5 rounded-[11px] text-white text-[12px] font-bold"
+                  style={{ backgroundColor: item.badgeColor || '#2E6B4E' }}
+                >
                   {item.badge}
                 </span>
               )}
