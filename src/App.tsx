@@ -64,6 +64,33 @@ const MenulyAppContent: React.FC = () => {
   }, [cartCount]);
 
   useEffect(() => {
+    const iconAbs = `${window.location.origin}/assets/aistudio/20261204_152352_eed6f56b.png`;
+    const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+    let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
+    }
+    canonical.href = canonicalUrl;
+
+    let ogUrl = document.querySelector('meta[property="og:url"]') as HTMLMetaElement | null;
+    if (!ogUrl) {
+      ogUrl = document.createElement('meta');
+      ogUrl.setAttribute('property', 'og:url');
+      document.head.appendChild(ogUrl);
+    }
+    ogUrl.content = canonicalUrl;
+
+    const ogImg = document.querySelector('meta[property="og:image"]') as HTMLMetaElement | null;
+    if (ogImg) ogImg.content = iconAbs;
+    const ogImgSecure = document.querySelector('meta[property="og:image:secure_url"]') as HTMLMetaElement | null;
+    if (ogImgSecure) ogImgSecure.content = iconAbs;
+    const twImg = document.querySelector('meta[name="twitter:image"]') as HTMLMetaElement | null;
+    if (twImg) twImg.content = iconAbs;
+  }, []);
+
+  useEffect(() => {
     return () => {
       if (foldTimerRef.current) window.clearTimeout(foldTimerRef.current);
       if (pulseTimerRef.current) window.clearTimeout(pulseTimerRef.current);

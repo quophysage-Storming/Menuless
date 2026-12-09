@@ -40,14 +40,23 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDone }) => {
         {animData ? (
           <Lottie animationData={animData} loop autoplay className="w-full h-full" />
         ) : (
-          <div className="w-24 h-24 rounded-full bg-[#FFF1D2] flex items-center justify-center text-4xl">
-            🍽️
-          </div>
+          <img
+            src="/assets/aistudio/20261204_152352_eed6f56b.png"
+            alt={config.restaurantName || 'Menuless'}
+            className="w-28 h-28 object-contain"
+          />
         )}
       </div>
-      <h1 className="mt-1 text-[34px] font-bold tracking-tight text-[#1B1B1B]">
-        {config.restaurantName || 'Menuly'}
-      </h1>
+      <div className="mt-1 flex items-center gap-2.5">
+        <img
+          src="/assets/aistudio/20261204_152352_eed6f56b.png"
+          alt="Menuless icon"
+          className="w-8 h-8 object-contain"
+        />
+        <h1 className="text-[34px] font-bold tracking-tight text-[#1B1B1B]">
+          {config.restaurantName || 'Menuly'}
+        </h1>
+      </div>
       <p className="mt-2 text-[14px] text-[#8E8E93]">Find a dish, ordered in seconds</p>
     </div>
   );

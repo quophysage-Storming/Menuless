@@ -1,0 +1,23 @@
+{
+  "name": "Menuless — Digital Menu",
+  "short_name": "Menuless",
+  "description": "Browse our digital restaurant and store menu, customize your order, and check out in seconds.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2E6B4E",
+  "icons": [
+    {
+      "src": "/assets/aistudio/20261204_152352_eed6f56b.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/aistudio/20261204_152352_eed6f56b.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

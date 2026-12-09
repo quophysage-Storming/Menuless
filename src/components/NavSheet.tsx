@@ -93,9 +93,16 @@ export const NavSheet: React.FC<NavSheetProps> = ({
       >
         <div className="w-10 h-1 bg-[#E6E6E6] rounded-full mx-auto mb-3 sm:hidden" />
 
-        <h2 className="px-1 pt-1 pb-2.5 text-[20px] font-bold text-[#1B1B1B]">
-          {config.restaurantName || 'Menu'}
-        </h2>
+        <div className="px-1 pt-1 pb-2.5 flex items-center gap-2.5">
+          <img
+            src="/assets/aistudio/20261204_152352_eed6f56b.png"
+            alt="Menuless icon"
+            className="w-7 h-7 object-contain shrink-0"
+          />
+          <h2 className="text-[20px] font-bold text-[#1B1B1B] truncate">
+            {config.restaurantName || 'Menu'}
+          </h2>
+        </div>
 
         <div className="space-y-1">
           {navItems.map((item) => (
