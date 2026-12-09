@@ -5,6 +5,7 @@ import {
   DEMO_ITEMS,
   DEMO_PROMOS,
 } from '../data/demoMenu';
+import { ToastData, ToastType } from '../components/TastyToast';
 import {
   CartLine,
   Category,
@@ -110,8 +111,8 @@ interface MenulyContextValue {
   cart: CartLine[];
   favorites: string[];
   prefs: CustomerPrefs;
-  toastMessage: string | null;
-  showToast: (msg: string) => void;
+  toast: ToastData | null;
+  showToast: (msg: string, type?: ToastType) => void;
   formatMoney: (amount: number) => string;
   formatAmount: (amount: number) => string;
   cartCount: number;
@@ -229,15 +230,43 @@ export const MenulyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     readInitialJson('menuless_favs_v1', ['classic-smash', 'teriyaki-bowl', 'lava-cake'])
   );
   const [prefs, setPrefs] = useState<CustomerPrefs>(readInitialPrefs);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastData | null>(null);
   const toastTimer = useRef<number | null>(null);
+  const toastSeq = useRef(0);
   const channelRef = useRef<BroadcastChannel | null>(null);
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
+  const inferToastType = (msg: string): ToastType => {
+    const low = msg.toLowerCase();
+    if (
+      low.includes('sold out') ||
+      low.includes('please enter') ||
+      low.includes('tables are numbered') ||
+      low.includes('could not') ||
+      low.includes('minimum order') ||
+      low.includes('closed')
+    ) {
+      return 'error';
+    }
+    if (low.includes('empty') || low.includes('removed') || low.includes('cleared')) {
+      return 'warning';
+    }
+    if (
+      low.includes('added') ||
+      low.includes('updated') ||
+      low.includes('reset') ||
+      low.includes('sent')
+    ) {
+      return 'success';
+    }
+    return 'info';
+  };
+
+  const showToast = (msg: string, type?: ToastType) => {
+    toastSeq.current += 1;
+    setToast({ id: toastSeq.current, message: msg, type: type || inferToastType(msg) });
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => {
-      setToastMessage(null);
+      setToast(null);
     }, 2400);
   };
 
@@ -751,7 +780,7 @@ export const MenulyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         cart,
         favorites,
         prefs,
-        toastMessage,
+        toast,
         showToast,
         formatMoney,
         formatAmount,

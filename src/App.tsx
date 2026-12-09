@@ -7,6 +7,7 @@ import { HomeView } from './components/HomeView';
 import { NameModal } from './components/NameModal';
 import { AppRoute, NavSheet } from './components/NavSheet';
 import { SplashScreen } from './components/SplashScreen';
+import { TastyToast } from './components/TastyToast';
 import { MenulyProvider, useMenuly } from './store/menulyStore';
 import { MenuItem } from './types';
 
@@ -19,7 +20,7 @@ function getInitialRoute(): AppRoute {
 }
 
 const MenulyAppContent: React.FC = () => {
-  const { cartCount, cartSubtotal, formatMoney, toastMessage, showToast } = useMenuly();
+  const { cartCount, cartSubtotal, formatMoney, toast, showToast } = useMenuly();
   const [route, setRoute] = useState<AppRoute>(getInitialRoute);
   const [showSplash, setShowSplash] = useState(true);
   const [autoFocusSearch, setAutoFocusSearch] = useState(false);
@@ -193,11 +194,7 @@ const MenulyAppContent: React.FC = () => {
       <NameModal open={nameOpen} onClose={() => setNameOpen(false)} />
 
       {/* Toast Notification */}
-      {toastMessage && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[60] px-5 py-2.5 rounded-full bg-[#1B1B1B] text-white text-[13px] font-medium shadow-xl pointer-events-none">
-          {toastMessage}
-        </div>
-      )}
+      <TastyToast toast={toast} />
     </div>
   );
 };
