@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronRight, Heart, Plus } from 'lucide-react';
+import { FOOD_PHOTO_ASSETS } from '../data/demoMenu';
 import { useMenuly } from '../store/menulyStore';
 import { MenuItem, Promo } from '../types';
 import { DishImage } from './DishImage';
@@ -311,9 +312,10 @@ export const PromoBannerCard: React.FC<{
         <DishImage item={linkedItem} size={84} glow="none" />
       ) : (
         <img
-          src="/assets/ph_bowl_curry.svg"
+          src={FOOD_PHOTO_ASSETS.bowl}
           alt={title}
-          className="w-[84px] h-[84px] object-contain shrink-0"
+          referrerPolicy="no-referrer"
+          className="w-[84px] h-[84px] rounded-[18px] object-cover shrink-0"
         />
       )}
 

@@ -1,4 +1,10 @@
 import { Category, MenuItem, Promo, RestaurantConfig } from '../types';
+import smashBurgerImg from '../assets/images/dish_smash_burger_1796941523214.jpg';
+import artisanPizzaImg from '../assets/images/dish_artisan_pizza_1796941523456.jpg';
+import teriyakiBowlImg from '../assets/images/dish_teriyaki_bowl_1796941523228.jpg';
+import freshSaladImg from '../assets/images/dish_fresh_salad_1796941523819.jpg';
+import dessertCakeImg from '../assets/images/dish_dessert_cake_1796941523880.jpg';
+import freshDrinkImg from '../assets/images/dish_fresh_drink_1796941524488.jpg';
 
 export const DEMO_CONFIG: RestaurantConfig = {
   restaurantName: 'Menuly Kitchen',
@@ -291,33 +297,45 @@ export const DEMO_PROMOS: Promo[] = [
   },
 ];
 
-const PH_ASSETS = [
-  '/assets/ph_bowl_curry.svg',
-  '/assets/ph_bowl_chicken.svg',
-  '/assets/ph_pizza_fruit.svg',
-  '/assets/ph_pizza_pepperoni.svg',
-  '/assets/ph_salad_tomato.svg',
-  '/assets/ph_salad_veg.svg',
-];
-
-function simpleHash(str: string): number {
-  let h = 0;
-  for (let i = 0; i < str.length; i++) {
-    h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
-  }
-  return Math.abs(h);
-}
+export const FOOD_PHOTO_ASSETS = {
+  burger: smashBurgerImg,
+  pizza: artisanPizzaImg,
+  bowl: teriyakiBowlImg,
+  salad: freshSaladImg,
+  dessert: dessertCakeImg,
+  drink: freshDrinkImg,
+} as const;
 
 export function getDishPlaceholder(item: {
   id: string;
   name: string;
   category: string;
 }): string {
+  const cat = (item.category || '').toLowerCase();
   const k = `${item.name} ${item.category}`.toLowerCase();
-  const h = simpleHash(item.id) % 2;
-  if (k.includes('pizza')) return PH_ASSETS[2 + h];
-  if (k.includes('salad') || k.includes('vegan') || k.includes('veg') || k.includes('fruit')) {
-    return PH_ASSETS[4 + h];
+  if (cat.includes('burger') || k.includes('burger')) return FOOD_PHOTO_ASSETS.burger;
+  if (cat.includes('pizza') || k.includes('pizza')) return FOOD_PHOTO_ASSETS.pizza;
+  if (cat.includes('salad') || k.includes('salad')) return FOOD_PHOTO_ASSETS.salad;
+  if (
+    cat.includes('dessert') ||
+    k.includes('cake') ||
+    k.includes('cheesecake') ||
+    k.includes('sweet')
+  ) {
+    return FOOD_PHOTO_ASSETS.dessert;
   }
-  return PH_ASSETS[h];
+  if (
+    cat.includes('drink') ||
+    k.includes('juice') ||
+    k.includes('latte') ||
+    k.includes('lemonade') ||
+    k.includes('coffee') ||
+    k.includes('tea')
+  ) {
+    return FOOD_PHOTO_ASSETS.drink;
+  }
+  if (cat.includes('bowl') || k.includes('bowl') || k.includes('pasta') || k.includes('curry')) {
+    return FOOD_PHOTO_ASSETS.bowl;
+  }
+  return FOOD_PHOTO_ASSETS.bowl;
 }

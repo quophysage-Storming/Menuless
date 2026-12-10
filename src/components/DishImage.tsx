@@ -21,7 +21,10 @@ export const DishImage: React.FC<DishImageProps> = ({
   className = '',
 }) => {
   const { config } = useMenuly();
-  const src = item.image && item.image.trim().length > 0 ? item.image : getDishPlaceholder(item);
+  const rawImg = item.image?.trim() || '';
+  const isLegacyPlaceholder = !rawImg || /^\/?assets\/ph_[^/]+\.svg$/i.test(rawImg);
+  const fallback = getDishPlaceholder(item);
+  const src = isLegacyPlaceholder ? fallback : rawImg;
   const isRound = config.imageStyle === 'round';
 
   return (
@@ -50,13 +53,14 @@ export const DishImage: React.FC<DishImageProps> = ({
       <img
         src={src}
         alt={item.name}
-        className={`relative z-10 object-contain select-none transition-transform duration-200 ${
-          isRound ? 'rounded-full object-cover' : ''
+        referrerPolicy="no-referrer"
+        className={`relative z-10 object-cover select-none transition-transform duration-200 ${
+          isRound ? 'rounded-full' : 'rounded-[18px]'
         }`}
-        style={{ width: Math.round(size * 0.88), height: Math.round(size * 0.88) }}
+        style={{ width: Math.round(size * 0.9), height: Math.round(size * 0.9) }}
         onError={(e) => {
-          const fallback = getDishPlaceholder(item);
-          if (e.currentTarget.src !== window.location.origin + fallback) {
+          if (e.currentTarget.getAttribute('data-fb') !== '1') {
+            e.currentTarget.setAttribute('data-fb', '1');
             e.currentTarget.src = fallback;
           }
         }}
