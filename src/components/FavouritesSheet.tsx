@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Heart, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useMenuly } from '../store/menulyStore';
 import { MenuItem } from '../types';
 import { HeartButton } from './DishCards';
 import { DishImage } from './DishImage';
+import { VectorXmlIcon } from './VectorXmlIcon';
 
 interface FavouritesSheetProps {
   open: boolean;
@@ -89,7 +90,7 @@ export const FavouritesSheet: React.FC<FavouritesSheetProps> = ({
           /* Real vector Heart icon instead of heart image/emoji */
           <div className="py-12 px-6 text-center">
             <div className="w-20 h-20 rounded-full bg-[#FFF5F5] border border-[#FFE0E0] mx-auto flex items-center justify-center text-[#E53935]">
-              <Heart size={34} strokeWidth={2} className="fill-[#E53935]" />
+              <VectorXmlIcon name="heart" size={34} filled />
             </div>
             <h3 className="mt-5 text-[18px] font-bold text-[#1B1B1B]">No favourites yet</h3>
             <p className="mt-1.5 text-[14px] text-[#8E8E93] max-w-xs mx-auto">

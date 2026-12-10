@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import Lottie from 'lottie-react';
-import { ShoppingCart } from 'lucide-react';
 import burgerCashierAnim from '../assets/lottie/burger_cashier_lottie.json';
 import { useMenuly } from '../store/menulyStore';
 import { Order, OrderType, PaymentMethod } from '../types';
 import { DishImage } from './DishImage';
+import { VectorXmlIcon } from './VectorXmlIcon';
 
 interface CartSheetProps {
   open: boolean;
@@ -265,7 +265,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({ open, onClose }) => {
           /* Empty Cart View — real vector ShoppingCart icon instead of cart img */
           <div className="py-12 px-6 text-center">
             <div className="w-20 h-20 rounded-full bg-[#F6F6F6] border border-[#E6E6E6] mx-auto flex items-center justify-center text-[#2E6B4E]">
-              <ShoppingCart size={34} strokeWidth={2} />
+              <VectorXmlIcon name="shopping-cart" size={34} />
             </div>
             <h3 className="mt-5 text-[18px] font-bold text-[#1B1B1B]">Your cart is empty</h3>
             <p className="mt-1.5 text-[14px] text-[#8E8E93] max-w-xs mx-auto">

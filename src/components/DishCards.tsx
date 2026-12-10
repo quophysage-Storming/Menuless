@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { ChevronRight, Heart, Plus } from 'lucide-react';
+import { ChevronRight, Plus } from 'lucide-react';
 import { FOOD_PHOTO_ASSETS } from '../data/demoMenu';
 import { useMenuly } from '../store/menulyStore';
 import { MenuItem, Promo } from '../types';
 import { DishImage } from './DishImage';
+import { VectorXmlIcon } from './VectorXmlIcon';
 
 export const HeartButton: React.FC<{
   itemId: string;
@@ -29,9 +30,11 @@ export const HeartButton: React.FC<{
         popping ? 'scale-125' : 'hover:scale-110 active:scale-95 scale-100'
       }`}
     >
-      <Heart
+      <VectorXmlIcon
+        name="heart"
         size={size}
-        className={fav ? 'text-[#E53935] fill-[#E53935]' : 'text-[#D0D0D0] fill-[#D0D0D0]'}
+        filled
+        className={fav ? 'text-[#E53935]' : 'text-[#D0D0D0]'}
       />
     </button>
   );
@@ -236,13 +239,7 @@ export const WideDishRow: React.FC<{
   item: MenuItem;
   onOpen: (item: MenuItem) => void;
 }> = ({ item, onOpen }) => {
-  const meta = !item.available
-    ? 'Sold out'
-    : item.calories > 0
-      ? `🔥 ${item.calories} Calories`
-      : item.rating > 0
-        ? `⭐ ${item.rating.toFixed(1)}`
-        : '';
+  const hasMeta = !item.available || item.calories > 0 || item.rating > 0;
 
   return (
     <div
@@ -256,13 +253,22 @@ export const WideDishRow: React.FC<{
         {item.description && (
           <p className="mt-1.5 text-[13px] text-[#8E8E93] line-clamp-2">{item.description}</p>
         )}
-        {meta && (
+        {hasMeta && (
           <p
-            className={`mt-2 text-[12px] font-medium ${
+            className={`mt-2 text-[12px] font-medium flex items-center gap-1 ${
               item.available ? 'text-[#8E8E93]' : 'text-[#E53935]'
             }`}
           >
-            {meta}
+            {!item.available ? (
+              'Sold out'
+            ) : item.calories > 0 ? (
+              `🔥 ${item.calories} Calories`
+            ) : (
+              <>
+                <VectorXmlIcon name="star" size={13} filled className="text-[#F59E0B] shrink-0" />
+                <span>{item.rating.toFixed(1)}</span>
+              </>
+            )}
           </p>
         )}
         <div className="mt-2.5">

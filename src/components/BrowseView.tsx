@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Heart, LayoutGrid, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, SlidersHorizontal, X } from 'lucide-react';
 import { useMenuly } from '../store/menulyStore';
 import { MenuItem, SortOption } from '../types';
 import { GridDishCard, WideDishRow } from './DishCards';
+import { VectorXmlIcon } from './VectorXmlIcon';
 
 interface BrowseViewProps {
   mode: 'explore' | 'popular';
@@ -121,7 +122,7 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
             onClick={onOpenFavourites}
             className="relative w-10 h-10 rounded-full bg-white border border-[#E6E6E6] flex items-center justify-center text-[#1B1B1B] hover:bg-[#F6F6F6] transition-colors cursor-pointer"
           >
-            <Heart size={18} className="fill-[#1B1B1B]" />
+            <VectorXmlIcon name="heart" size={18} filled />
             {favorites.length > 0 && (
               <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E53935] text-white text-[10px] font-bold flex items-center justify-center">
                 {favorites.length}
@@ -134,7 +135,7 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
             onClick={onOpenNav}
             className="w-10 h-10 rounded-full bg-white border border-[#E6E6E6] flex items-center justify-center text-[#1B1B1B] hover:bg-[#F6F6F6] transition-colors cursor-pointer"
           >
-            <LayoutGrid size={18} />
+            <VectorXmlIcon name="layout-grid" size={18} />
           </button>
         </div>
       </header>
@@ -149,7 +150,7 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
       {/* Search & Filter Row */}
       <div className="px-5 sm:px-6 mt-4 flex items-center gap-2.5">
         <div className="flex-1 h-12 rounded-[14px] bg-white border border-[#D5D9DC] px-3.5 flex items-center gap-2.5 focus-within:border-[#2E6B4E] transition-colors">
-          <Search size={18} className="text-[#9A9A9A] shrink-0" />
+          <VectorXmlIcon name="search" size={18} className="text-[#9A9A9A] shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -274,9 +275,9 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
           <div className="py-12 px-6 text-center bg-[#FAFAFA] rounded-3xl border border-[#F0F0F0]">
             <div className="w-16 h-16 rounded-full bg-white border border-[#ECECEC] shadow-xs mx-auto flex items-center justify-center">
               {favOnly ? (
-                <Heart size={28} className="text-[#E53935]" />
+                <VectorXmlIcon name="heart" size={28} className="text-[#E53935]" />
               ) : (
-                <Search size={28} className="text-[#2E6B4E]" />
+                <VectorXmlIcon name="search" size={28} className="text-[#2E6B4E]" />
               )}
             </div>
             <h3 className="mt-4 text-[17px] font-bold text-[#1B1B1B]">

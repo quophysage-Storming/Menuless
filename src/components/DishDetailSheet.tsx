@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Clock, Flame, Star, X } from 'lucide-react';
+import { Clock, Flame, X } from 'lucide-react';
 import { useMenuly } from '../store/menulyStore';
 import { MenuItem } from '../types';
 import { HeartButton, PriceStack } from './DishCards';
 import { DishImage } from './DishImage';
+import { VectorXmlIcon } from './VectorXmlIcon';
 
 interface DishDetailSheetProps {
   item: MenuItem | null;
@@ -120,7 +121,7 @@ export const DishDetailSheet: React.FC<DishDetailSheetProps> = ({
                 )}
                 {item.rating > 0 && (
                   <span className="px-3 py-1.5 rounded-[14px] bg-[#F6F6F6] text-[#1B1B1B] text-[12px] font-medium whitespace-nowrap flex items-center gap-1">
-                    <Star size={12} className="text-[#F59E0B] fill-[#F59E0B]" />
+                    <VectorXmlIcon name="star" size={12} filled className="text-[#F59E0B]" />
                     <span>{item.rating.toFixed(1)}</span>
                   </span>
                 )}

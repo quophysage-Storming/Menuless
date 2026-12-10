@@ -1,6 +1,6 @@
 import React from 'react';
-import { Heart, Home, LayoutGrid, ShoppingCart, Star } from 'lucide-react';
 import { useMenuly } from '../store/menulyStore';
+import { VectorXmlIcon } from './VectorXmlIcon';
 
 export type AppRoute = 'home' | 'explore' | 'popular';
 
@@ -35,7 +35,7 @@ export const NavSheet: React.FC<NavSheetProps> = ({
   }[] = [
     {
       label: 'Home',
-      icon: <Home size={22} />,
+      icon: <VectorXmlIcon name="home" size={22} />,
       active: currentRoute === 'home',
       onClick: () => {
         onNavigate('home');
@@ -44,7 +44,7 @@ export const NavSheet: React.FC<NavSheetProps> = ({
     },
     {
       label: 'Explore',
-      icon: <LayoutGrid size={22} />,
+      icon: <VectorXmlIcon name="layout-grid" size={22} />,
       active: currentRoute === 'explore',
       onClick: () => {
         onNavigate('explore');
@@ -53,7 +53,7 @@ export const NavSheet: React.FC<NavSheetProps> = ({
     },
     {
       label: 'Popular',
-      icon: <Star size={22} />,
+      icon: <VectorXmlIcon name="star" size={22} />,
       active: currentRoute === 'popular',
       onClick: () => {
         onNavigate('popular');
@@ -62,7 +62,7 @@ export const NavSheet: React.FC<NavSheetProps> = ({
     },
     {
       label: 'Favourites',
-      icon: <Heart size={22} />,
+      icon: <VectorXmlIcon name="heart" size={22} />,
       badge: favorites.length,
       badgeColor: '#E53935',
       onClick: () => {
@@ -72,7 +72,7 @@ export const NavSheet: React.FC<NavSheetProps> = ({
     },
     {
       label: 'My order',
-      icon: <ShoppingCart size={22} />,
+      icon: <VectorXmlIcon name="shopping-cart" size={22} />,
       badge: cartCount,
       badgeColor: '#2E6B4E',
       onClick: () => {

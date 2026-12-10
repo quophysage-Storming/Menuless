@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Heart, LayoutGrid, Search } from 'lucide-react';
+import { VectorXmlIcon } from './VectorXmlIcon';
 import { useMenuly } from '../store/menulyStore';
 import { MenuItem } from '../types';
 import {
@@ -271,7 +271,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             onClick={onOpenSearch}
             className="w-10 h-10 rounded-full bg-white border border-[#E6E6E6] shadow-[0_2px_8px_rgba(0,0,0,0.04)] flex items-center justify-center text-[#1B1B1B] hover:bg-[#F6F6F6] transition-colors cursor-pointer"
           >
-            <Search size={18} />
+            <VectorXmlIcon name="search" size={18} />
           </button>
           <button
             type="button"
@@ -279,7 +279,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             onClick={onOpenFavourites}
             className="relative w-10 h-10 rounded-full bg-white border border-[#E6E6E6] shadow-[0_2px_8px_rgba(0,0,0,0.04)] flex items-center justify-center text-[#1B1B1B] hover:bg-[#F6F6F6] transition-colors cursor-pointer"
           >
-            <Heart size={18} className="fill-[#1B1B1B]" />
+            <VectorXmlIcon name="heart" size={18} filled />
             {favorites.length > 0 && (
               <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E53935] text-white text-[10px] font-bold flex items-center justify-center">
                 {favorites.length}
@@ -292,7 +292,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             onClick={onOpenNav}
             className="w-10 h-10 rounded-full bg-white border border-[#E6E6E6] shadow-[0_2px_8px_rgba(0,0,0,0.04)] flex items-center justify-center text-[#1B1B1B] hover:bg-[#F6F6F6] transition-colors cursor-pointer"
           >
-            <LayoutGrid size={18} />
+            <VectorXmlIcon name="layout-grid" size={18} />
           </button>
         </div>
       </header>
