@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Lottie from 'lottie-react';
+import foodCarouselAnim from '../assets/lottie/food_carousel_splash_lottie.json';
 import { useMenuly } from '../store/menulyStore';
 
 interface SplashScreenProps {
@@ -8,22 +9,12 @@ interface SplashScreenProps {
 
 export const SplashScreen: React.FC<SplashScreenProps> = ({ onDone }) => {
   const { config } = useMenuly();
-  const [animData, setAnimData] = useState<object | null>(null);
   const [fading, setFading] = useState(false);
 
   useEffect(() => {
-    let active = true;
-    fetch('/lottie/food_carousel_splash_lottie.json')
-      .then((r) => r.json())
-      .then((data) => {
-        if (active) setAnimData(data);
-      })
-      .catch(() => undefined);
-
-    const t1 = window.setTimeout(() => setFading(true), 1700);
-    const t2 = window.setTimeout(() => onDone(), 2000);
+    const t1 = window.setTimeout(() => setFading(true), 2700);
+    const t2 = window.setTimeout(() => onDone(), 3000);
     return () => {
-      active = false;
       window.clearTimeout(t1);
       window.clearTimeout(t2);
     };
@@ -31,21 +22,22 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDone }) => {
 
   return (
     <div
+      data-testid="splash-screen"
       onClick={onDone}
       className={`fixed inset-0 z-50 bg-white flex flex-col items-center justify-center px-6 cursor-pointer transition-opacity duration-300 ${
         fading ? 'opacity-0' : 'opacity-100'
       }`}
     >
-      <div className="w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
-        {animData ? (
-          <Lottie animationData={animData} loop autoplay className="w-full h-full" />
-        ) : (
-          <img
-            src="/assets/aistudio/20261204_152352_eed6f56b.png"
-            alt={config.restaurantName || 'Menuless'}
-            className="w-28 h-28 object-contain"
-          />
-        )}
+      <div
+        data-testid="splash-lottie"
+        className="w-[280px] h-[280px] sm:w-[300px] sm:h-[300px] flex items-center justify-center"
+      >
+        <Lottie
+          animationData={foodCarouselAnim}
+          loop
+          autoplay
+          className="w-full h-full"
+        />
       </div>
       <div className="mt-1 flex items-center gap-2.5">
         <img

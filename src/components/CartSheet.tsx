@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Lottie from 'lottie-react';
-import { CheckCircle2, ShoppingCart } from 'lucide-react';
+import { ShoppingCart } from 'lucide-react';
+import burgerCashierAnim from '../assets/lottie/burger_cashier_lottie.json';
 import { useMenuly } from '../store/menulyStore';
 import { Order, OrderType, PaymentMethod } from '../types';
 import { DishImage } from './DishImage';
@@ -43,7 +44,6 @@ export const CartSheet: React.FC<CartSheetProps> = ({ open, onClose }) => {
   const [payment, setPayment] = useState<PaymentMethod>(prefs.lastPay || 'cash');
   const [shakeField, setShakeField] = useState<'table' | 'phone' | 'sheet' | null>(null);
   const [placedOrderId, setPlacedOrderId] = useState<string | null>(null);
-  const [cashierAnim, setCashierAnim] = useState<object | null>(null);
   const [sending, setSending] = useState(false);
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
@@ -74,15 +74,6 @@ export const CartSheet: React.FC<CartSheetProps> = ({ open, onClose }) => {
     prefs.lastType,
     prefs.lastPay,
   ]);
-
-  useEffect(() => {
-    if (placedOrderId && !cashierAnim) {
-      fetch('/lottie/burger_cashier_lottie.json')
-        .then((r) => r.json())
-        .then((data) => setCashierAnim(data))
-        .catch(() => undefined);
-    }
-  }, [placedOrderId, cashierAnim]);
 
   useEffect(() => {
     if (!open || !placedOrderId) return undefined;
@@ -228,13 +219,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({ open, onClose }) => {
         {placedOrder ? (
           <div className="px-6 pb-7 pt-2 overflow-y-auto text-center">
             <div className="h-[190px] w-full flex items-center justify-center">
-              {cashierAnim ? (
-                <Lottie animationData={cashierAnim} loop autoplay className="h-full" />
-              ) : (
-                <div className="w-20 h-20 rounded-full bg-[#E8F1EC] flex items-center justify-center text-[#2E6B4E]">
-                  <CheckCircle2 size={44} />
-                </div>
-              )}
+              <Lottie animationData={burgerCashierAnim} loop autoplay className="h-full" />
             </div>
 
             <h3 className="mt-1.5 text-[24px] font-bold text-[#1B1B1B]">Order placed! 🎉</h3>

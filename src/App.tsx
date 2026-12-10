@@ -22,7 +22,10 @@ function getInitialRoute(): AppRoute {
 const MenulyAppContent: React.FC = () => {
   const { cartCount, cartSubtotal, formatMoney, toast, showToast } = useMenuly();
   const [route, setRoute] = useState<AppRoute>(getInitialRoute);
-  const [showSplash, setShowSplash] = useState(true);
+  const [showSplash, setShowSplash] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return new URLSearchParams(window.location.search).get('autostart') !== '1';
+  });
   const [autoFocusSearch, setAutoFocusSearch] = useState(false);
 
   const [selectedDish, setSelectedDish] = useState<MenuItem | null>(null);
