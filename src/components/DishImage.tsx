@@ -32,7 +32,7 @@ export const DishImage: React.FC<DishImageProps> = ({
       className={`relative flex items-center justify-center shrink-0 ${className}`}
       style={{ width: size, height: size }}
     >
-      {glow === 'cream' && (
+      {isRound && glow === 'cream' && (
         <div
           className="absolute bottom-0 left-1/2 -translate-x-1/2 rounded-full pointer-events-none"
           style={{
@@ -42,7 +42,7 @@ export const DishImage: React.FC<DishImageProps> = ({
           }}
         />
       )}
-      {glow === 'orange' && (
+      {isRound && glow === 'orange' && (
         <div
           className="absolute inset-0 rounded-full pointer-events-none"
           style={{

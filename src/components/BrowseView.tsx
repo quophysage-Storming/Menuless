@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, SlidersHorizontal, User, Utensils, X } from 'lucide-react';
+import { getDishPlaceholder } from '../data/demoMenu';
 import { useMenuly } from '../store/menulyStore';
 import { MenuItem, SortOption } from '../types';
+import { stripEmoji } from '../utils/stripEmoji';
 import { GridDishCard, WideDishRow } from './DishCards';
 import { VectorXmlIcon } from './VectorXmlIcon';
 
@@ -79,13 +81,14 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
         ? `Hi, ${prefs.name}!`
         : config.greeting || 'Hi, Dear!';
 
+  const cleanSub = stripEmoji(config.subtitle);
   const subGreetingText =
     mode === 'popular'
-      ? config.subtitle || 'Let’s find quality food 😎'
-      : config.subtitle || 'Order & Eat. 😎';
+      ? cleanSub || 'Let’s find quality food'
+      : cleanSub || 'Order & Eat.';
 
   return (
-    <div className="max-w-6xl mx-auto pb-28">
+    <div className="max-w-6xl mx-auto pb-32">
       {/* Header */}
       <header className="px-5 sm:px-6 pt-5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
@@ -103,8 +106,8 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
             onClick={onOpenNameModal}
             className="flex items-center gap-2.5 text-left cursor-pointer min-w-0"
           >
-            <div className="w-10 h-10 rounded-full bg-[#FFD18A] flex items-center justify-center text-lg shrink-0">
-              {config.avatar || '🧔'}
+            <div className="w-10 h-10 rounded-full bg-[#FFD18A] flex items-center justify-center text-[#1B1B1B] shrink-0">
+              <User size={18} strokeWidth={2.1} aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <p className="text-[14px] font-bold text-[#1B1B1B] leading-tight truncate">
@@ -201,8 +204,8 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
                   : 'bg-white border border-[#E6E6E6] text-[#1B1B1B] hover:bg-[#F8F8F8]'
               }`}
             >
-              <span className="w-[38px] h-[38px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.08)] flex items-center justify-center text-[18px] shrink-0">
-                🍽️
+              <span className="w-[38px] h-[38px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.08)] flex items-center justify-center text-[#1B1B1B] shrink-0">
+                <Utensils size={16} strokeWidth={2} aria-hidden="true" />
               </span>
               <span
                 style={{ height: pillLabelHeight }}
@@ -216,6 +219,7 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
 
             {categories.map((c) => {
               const active = catId === c.id;
+              const thumb = c.image || getDishPlaceholder({ id: c.id, name: c.name, category: c.id });
               return (
                 <button
                   key={c.id}
@@ -228,12 +232,13 @@ export const BrowseView: React.FC<BrowseViewProps> = ({
                       : 'bg-white border border-[#E6E6E6] text-[#1B1B1B] hover:bg-[#F8F8F8]'
                   }`}
                 >
-                  <span className="w-[38px] h-[38px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.08)] flex items-center justify-center text-[18px] shrink-0 overflow-hidden">
-                    {c.image ? (
-                      <img src={c.image} alt={c.name} className="w-6 h-6 object-cover rounded-full" />
-                    ) : (
-                      <span>{c.emoji || '🍴'}</span>
-                    )}
+                  <span className="w-[38px] h-[38px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.08)] flex items-center justify-center shrink-0 overflow-hidden">
+                    <img
+                      src={thumb}
+                      alt={c.name}
+                      referrerPolicy="no-referrer"
+                      className="w-[30px] h-[30px] object-cover rounded-full"
+                    />
                   </span>
                   <span
                     style={{ height: pillLabelHeight }}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronRight, Plus } from 'lucide-react';
+import { ChevronRight, Flame, Plus } from 'lucide-react';
 import { FOOD_PHOTO_ASSETS } from '../data/demoMenu';
 import { useMenuly } from '../store/menulyStore';
 import { MenuItem, Promo } from '../types';
@@ -101,7 +101,9 @@ export const FeaturedDishCard: React.FC<{
         )}
       </div>
 
-      <h3 className="mt-2.5 text-[15px] font-bold text-[#1B1B1B] truncate">{item.name}</h3>
+      <h3 className="mt-2.5 text-[15px] font-bold text-[#1B1B1B] line-clamp-2 leading-snug min-h-[2.6em]">
+        {item.name}
+      </h3>
 
       <div className="mt-2 flex items-center justify-between gap-2 pt-1 flex-1">
         <PriceStack
@@ -154,7 +156,7 @@ export const GridDishCard: React.FC<{
         )}
       </div>
 
-      <h3 className="mt-2 w-full text-[14px] font-bold text-[#1B1B1B] text-center truncate">
+      <h3 className="mt-2 w-full text-[14px] font-bold text-[#1B1B1B] text-center line-clamp-2 leading-snug">
         {item.name}
       </h3>
       {(categoryName || item.calories > 0) && (
@@ -262,7 +264,10 @@ export const WideDishRow: React.FC<{
             {!item.available ? (
               'Sold out'
             ) : item.calories > 0 ? (
-              `🔥 ${item.calories} Calories`
+              <>
+                <Flame size={13} className="text-[#F97316] shrink-0" aria-hidden="true" />
+                <span>{item.calories} Calories</span>
+              </>
             ) : (
               <>
                 <VectorXmlIcon name="star" size={13} filled className="text-[#F59E0B] shrink-0" />

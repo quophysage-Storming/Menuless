@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { User } from 'lucide-react';
 import { VectorXmlIcon } from './VectorXmlIcon';
 import { useMenuly } from '../store/menulyStore';
 import { MenuItem } from '../types';
+import { stripEmoji } from '../utils/stripEmoji';
 import {
   CompactDishRow,
   FeaturedDishCard,
@@ -248,7 +250,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   };
 
   return (
-    <div className="max-w-6xl mx-auto pb-28">
+    <div className="max-w-6xl mx-auto pb-32">
       {/* Top Bar (matches main.xml) */}
       <header className="px-5 sm:px-6 pt-5 flex items-center justify-between gap-3">
         <button
@@ -256,8 +258,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
           onClick={onOpenNameModal}
           className="flex items-center gap-3 text-left group cursor-pointer min-w-0"
         >
-          <div className="w-11 h-11 rounded-full bg-[#FFD18A] flex items-center justify-center text-[22px] group-hover:scale-105 transition-transform shrink-0">
-            {config.avatar || '🧔'}
+          <div className="w-11 h-11 rounded-full bg-[#FFD18A] flex items-center justify-center text-[#1B1B1B] group-hover:scale-105 transition-transform shrink-0">
+            <User size={20} strokeWidth={2.1} aria-hidden="true" />
           </div>
           <p className="text-[13px] font-medium text-[#1B1B1B] leading-tight truncate">
             {greetingText}
@@ -303,7 +305,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           {config.title || 'Find your best food'}
         </h1>
         <p className="text-[28px] sm:text-[32px] font-light text-[#1B1B1B] leading-tight">
-          {config.subtitle || 'Order & Eat. 😎'}
+          {stripEmoji(config.subtitle) || 'Order & Eat.'}
         </p>
       </div>
 

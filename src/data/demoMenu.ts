@@ -10,8 +10,8 @@ export const DEMO_CONFIG: RestaurantConfig = {
   restaurantName: 'Menuly Kitchen',
   greeting: 'Hi, Dear!',
   title: 'Find your best food',
-  subtitle: 'Order & Eat. 😎',
-  avatar: '🧔',
+  subtitle: 'Order & Eat.',
+  avatar: '',
   currency: 'GH₵',
   serviceFeePercent: 0,
   minOrder: 0,
@@ -30,12 +30,12 @@ export const DEMO_CONFIG: RestaurantConfig = {
 };
 
 export const DEMO_CATEGORIES: Category[] = [
-  { id: 'burgers', name: 'Burgers', emoji: '🍔', order: 1 },
-  { id: 'pizza', name: 'Pizza', emoji: '🍕', order: 2 },
-  { id: 'bowls', name: 'Bowls', emoji: '🍜', order: 3 },
-  { id: 'salads', name: 'Salads', emoji: '🥗', order: 4 },
-  { id: 'desserts', name: 'Desserts', emoji: '🍰', order: 5 },
-  { id: 'drinks', name: 'Drinks', emoji: '🥤', order: 6 },
+  { id: 'burgers', name: 'Burgers', emoji: '', order: 1 },
+  { id: 'pizza', name: 'Pizza', emoji: '', order: 2 },
+  { id: 'bowls', name: 'Bowls', emoji: '', order: 3 },
+  { id: 'salads', name: 'Salads', emoji: '', order: 4 },
+  { id: 'desserts', name: 'Desserts', emoji: '', order: 5 },
+  { id: 'drinks', name: 'Drinks', emoji: '', order: 6 },
 ];
 
 export const DEMO_ITEMS: MenuItem[] = [

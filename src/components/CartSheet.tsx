@@ -222,7 +222,7 @@ export const CartSheet: React.FC<CartSheetProps> = ({ open, onClose }) => {
               <Lottie animationData={burgerCashierAnim} loop autoplay className="h-full" />
             </div>
 
-            <h3 className="mt-1.5 text-[24px] font-bold text-[#1B1B1B]">Order placed! 🎉</h3>
+            <h3 className="mt-1.5 text-[24px] font-bold text-[#1B1B1B]">Order placed!</h3>
             <p className="mt-2 text-[15px] text-[#8E8E93]">
               {placedOrder.type === 'dine_in'
                 ? placedOrder.table

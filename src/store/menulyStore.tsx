@@ -6,6 +6,7 @@ import {
   DEMO_PROMOS,
 } from '../data/demoMenu';
 import { ToastData, ToastType } from '../components/TastyToast';
+import { stripEmoji } from '../utils/stripEmoji';
 import {
   CartLine,
   Category,
@@ -54,8 +55,8 @@ function parseRemoteConfig(raw: Record<string, unknown> | null): Partial<Restaur
     restaurantName: (raw.restaurantName ?? raw.name) as string | undefined,
     greeting: raw.greeting as string | undefined,
     title: raw.title as string | undefined,
-    subtitle: raw.subtitle as string | undefined,
-    avatar: raw.avatar as string | undefined,
+    subtitle: typeof raw.subtitle === 'string' ? stripEmoji(raw.subtitle) : undefined,
+    avatar: typeof raw.avatar === 'string' ? stripEmoji(raw.avatar) : undefined,
     currency: raw.currency as string | undefined,
     serviceFeePercent:
       typeof raw.serviceFeePercent === 'number'
@@ -172,9 +173,15 @@ function readInitialDb(): SharedDatabaseState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<SharedDatabaseState>;
+      const mergedCfg = { ...DEMO_CONFIG, ...(parsed.config || {}) };
+      mergedCfg.subtitle = stripEmoji(mergedCfg.subtitle) || DEMO_CONFIG.subtitle;
+      mergedCfg.avatar = stripEmoji(mergedCfg.avatar);
       return {
-        config: { ...DEMO_CONFIG, ...(parsed.config || {}) },
-        categories: Array.isArray(parsed.categories) && parsed.categories.length > 0 ? parsed.categories : DEMO_CATEGORIES,
+        config: mergedCfg,
+        categories:
+          Array.isArray(parsed.categories) && parsed.categories.length > 0
+            ? parsed.categories.map((c) => ({ ...c, emoji: '' }))
+            : DEMO_CATEGORIES,
         items: Array.isArray(parsed.items) && parsed.items.length > 0 ? parsed.items : DEMO_ITEMS,
         promos: Array.isArray(parsed.promos) ? parsed.promos : DEMO_PROMOS,
         orders: Array.isArray(parsed.orders) ? parsed.orders : [],
@@ -333,7 +340,7 @@ export const MenulyProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           const list = parseRemoteMap<Category>(data, (id, v) => ({
             id,
             name: String(v.name || id),
-            emoji: String(v.emoji || ''),
+            emoji: '',
             image: typeof v.image === 'string' ? v.image : undefined,
             order: Number(v.order) || 0,
           }));
